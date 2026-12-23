@@ -11,7 +11,7 @@ Measured colors are stored only in your browser.
 
 ## Status
 
-Tested against replies recorded from a real CR30. Not yet confirmed on a device in Bluefy. Reading a color with the CR30's own button is experimental.
+Works with a CR30 on an iPhone in Bluefy, including the CR30's own button. The USB connection has only been tested against recorded replies.
 
 ## Layout
 

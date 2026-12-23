@@ -23,8 +23,9 @@ function add(spds){const spd=WL.map((_,i)=>spds.reduce((a,s)=>a+s[i],0)/spds.len
  const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),spd:spd.map(v=>+v.toFixed(4)),hex:hexOf(r),t:new Date().toISOString(),n:spds.length,spread:+sp.toFixed(2)};
  it.name=describe(lab(it));S.items.unshift(it);S.sel=it.id;lastSpd=JSON.stringify(spds.at(-1));save();draw()}
 const measure=()=>job(async()=>{const n=+$('avg').value,o=[];for(let i=0;i<n;i++){say(n>1?`Scanning ${i+1} of ${n}. Keep it still.`:'Scanning…');o.push(await link.scan())}add(o);ready()});
-/* A press of the CR30's own button sends unrequested bytes; fetch the scan it just made. */
-const onButton=()=>job(async()=>{const s=await link.read();if(JSON.stringify(s)===lastSpd)return;add([s]);ready()});
+/* A press of the CR30's own button sends unrequested bytes. Fetch the scan it just made, then take the rest of the average. */
+const onButton=()=>job(async()=>{const n=+$('avg').value,first=await link.read();if(JSON.stringify(first)===lastSpd)return say('Same reading as before, so nothing was added.');
+ const o=[first];for(let i=1;i<n;i++){say(`Scanning ${i+1} of ${n}. Keep it still.`);o.push(await link.scan())}add(o);ready()});
 /* ---- view ---- */
 const paint=it=>{if(!it.spd)return it.hex;const r=rgbOf(xyz(it.spd,'D65/2'));return CSS.supports('color','color(srgb 1 1 1)')?`color(srgb ${r.map(v=>v.toFixed(4)).join(' ')})`:it.hex};
 const word=d=>d<1?'practically identical':d<2?'very close':d<5?'visibly different side by side':d<10?'similar':'a different color';
