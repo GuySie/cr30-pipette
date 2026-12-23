@@ -12,8 +12,11 @@ const ready=()=>say(`Connected to ${link.id||'CR30'}. `+(matchMedia('(pointer:co
 function ui(){const c=!!link;$('go').disabled=!c||busy;$('ble').hidden=c;$('usb').hidden=c||!navigator.serial;$('off').hidden=!c;$('off').disabled=$('ble').disabled=$('usb').disabled=busy}
 function lost(){if(link)say('The CR30 disconnected, probably because it went to sleep. Press its button, then Measure.',1)}
 async function connect(C){busy=true;ui();const l=new C;l.onpress=onButton;l.onlost=lost;try{say('Choose your CR30 in the browser window…');await l.open();link=l;ready()}
- catch(e){try{await l.close()}catch{}say(e.name==='NotFoundError'?'No CR30 chosen. If it was not listed, press its button to wake it and try again.':'Could not connect: '+e.message,1)}busy=false;ui()}
-async function job(fn){if(busy||!link)return;busy=true;ui();try{if(!link.up){say('Reconnecting…');await link.open()}await fn()}catch(e){say(e.message,1)}busy=false;ui()}
+ catch(e){try{await l.close()}catch{}
+  if(e?.step==='choose'){Ble.listAll=true;say(`No CR30 chosen (${e.message}). Press its button to wake it, then connect again. The list will now show every nearby device; pick the one starting with CM.`,1)}
+  else if(e?.name==='NotFoundError')say('No CR30 chosen. If it was not listed, press its button to wake it and try again.',1);
+  else say(`Could not connect${e?.step?` (step: ${e.step})`:''}: ${e?.message||e||'no reason given'}`,1)}busy=false;ui()}
+async function job(fn){if(busy||!link)return;busy=true;ui();try{if(!link.up){say('Reconnecting…');await link.open()}await fn()}catch(e){say(e?.message||String(e||'Something went wrong. Try again.'),1)}busy=false;ui()}
 function add(spds){const spd=WL.map((_,i)=>spds.reduce((a,s)=>a+s[i],0)/spds.length);
  if(!spd.every(isFinite))throw Error('The CR30 returned an invalid spectrum. Try again.');
  const X=xyz(spd,'D65/2'),r=rgbOf(X),L=spds.map(s=>labOf(xyz(s,'D65/2'),W['D65/2'].wp));let sp=0;L.forEach((a,i)=>L.slice(i+1).forEach(b=>sp=Math.max(sp,dE(a,b))));
