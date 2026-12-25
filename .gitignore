@@ -1,0 +1,3 @@
+# The iOS app is a separate, private repository checked out in this folder.
+ios/
+.DS_Store
